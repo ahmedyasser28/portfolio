@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ahmed Yasser | Backend Developer & Data Engineer</title>
+<title>Ahmed Yasser | Full-Stack Software Engineer &amp; Product Manager</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&family=Figtree:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -41,6 +41,17 @@ body{
 ::-webkit-scrollbar-track{background:var(--bg);}
 ::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
 
+/* ─── 3D WEBGL CANVAS ─── */
+#bg-3d-canvas{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  z-index:1;
+  opacity:.85;
+}
+
 /* ─── NAV ─── */
 nav{
   position:fixed;
@@ -63,11 +74,12 @@ nav.scrolled{padding:12px 48px;}
   font-size:14px;
   color:var(--accent);
   letter-spacing:.05em;
+  text-decoration:none;
 }
 
 .nav-links{
   display:flex;
-  gap:36px;
+  gap:32px;
   list-style:none;
 }
 
@@ -98,13 +110,14 @@ nav.scrolled{padding:12px 48px;}
 .hero{
   min-height:100vh;
   display:grid;
-  grid-template-columns:1fr 1fr;
+  grid-template-columns:1.1fr .9fr;
   align-items:center;
   padding:120px 80px 80px;
   max-width:1300px;
   margin:auto;
   position:relative;
   gap:60px;
+  z-index:2;
 }
 
 .hero-grid-bg{
@@ -196,12 +209,13 @@ nav.scrolled{padding:12px 48px;}
   margin-right:8px;
   margin-bottom:8px;
   letter-spacing:.06em;
+  backdrop-filter:blur(6px);
 }
 
 .hero-bio{
   color:var(--muted);
   font-size:17px;
-  max-width:520px;
+  max-width:540px;
   line-height:1.8;
   margin-bottom:40px;
   opacity:0;
@@ -230,7 +244,7 @@ nav.scrolled{padding:12px 48px;}
   letter-spacing:.03em;
   transition:all .25s;
 }
-.btn-primary:hover{background:#7ab8ff;transform:translateY(-2px);}
+.btn-primary:hover{background:#7ab8ff;transform:translateY(-2px);box-shadow:0 10px 28px rgba(78,158,255,.25);}
 
 .btn-secondary{
   display:inline-flex;
@@ -244,11 +258,12 @@ nav.scrolled{padding:12px 48px;}
   font-weight:500;
   border:1px solid var(--border2);
   transition:all .25s;
-  background:transparent;
+  background:rgba(12,17,32,.6);
+  backdrop-filter:blur(8px);
 }
 .btn-secondary:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px);}
 
-/* ─── HERO VISUAL ─── */
+/* ─── HERO VISUAL (3D PERSPECTIVE) ─── */
 .hero-visual{
   position:relative;
   z-index:2;
@@ -257,12 +272,16 @@ nav.scrolled{padding:12px 48px;}
   align-items:center;
   opacity:0;
   animation:fadeIn 1s .6s forwards;
+  perspective:1200px;
 }
 
 .profile-frame{
   position:relative;
   width:340px;
   height:400px;
+  transform-style:preserve-3d;
+  transition:transform .18s ease-out;
+  will-change:transform;
 }
 
 .profile-card{
@@ -272,6 +291,8 @@ nav.scrolled{padding:12px 48px;}
   border:1px solid var(--border);
   background:var(--surface);
   position:relative;
+  transform:translateZ(0);
+  box-shadow:0 24px 60px rgba(0,0,0,.55);
 }
 
 .profile-card img{
@@ -279,18 +300,34 @@ nav.scrolled{padding:12px 48px;}
   height:100%;
   object-fit:cover;
   display:block;
-  filter:grayscale(20%);
-  transition:filter .4s;
+  filter:grayscale(15%);
+  transition:filter .4s,transform .4s;
 }
 
-.profile-card:hover img{filter:grayscale(0%);}
+.profile-frame:hover .profile-card img{
+  filter:grayscale(0%);
+  transform:scale(1.03);
+}
 
 .profile-card::after{
   content:'';
   position:absolute;
   inset:0;
-  background:linear-gradient(180deg,transparent 50%,rgba(5,8,16,.6) 100%);
+  background:linear-gradient(180deg,transparent 50%,rgba(5,8,16,.65) 100%);
+  pointer-events:none;
 }
+
+.profile-glare{
+  position:absolute;
+  inset:0;
+  background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(78,158,255,.18),transparent 55%);
+  opacity:0;
+  transition:opacity .3s;
+  pointer-events:none;
+  z-index:2;
+}
+
+.profile-frame:hover .profile-glare{opacity:1;}
 
 .profile-accent{
   position:absolute;
@@ -299,6 +336,8 @@ nav.scrolled{padding:12px 48px;}
   border-top:2px solid var(--accent);
   border-right:2px solid var(--accent);
   border-radius:0 16px 0 0;
+  transform:translateZ(26px);
+  pointer-events:none;
 }
 
 .profile-accent2{
@@ -308,21 +347,24 @@ nav.scrolled{padding:12px 48px;}
   border-bottom:2px solid var(--accent2);
   border-left:2px solid var(--accent2);
   border-radius:0 0 0 16px;
+  transform:translateZ(26px);
+  pointer-events:none;
 }
 
 .profile-badge{
   position:absolute;
   bottom:-20px;left:50%;
-  transform:translateX(-50%);
-  background:var(--surface);
-  border:1px solid var(--border);
+  transform:translateX(-50%) translateZ(44px);
+  background:rgba(12,17,32,.92);
+  backdrop-filter:blur(14px);
+  border:1px solid var(--border2);
   border-radius:12px;
   padding:12px 20px;
   display:flex;
   align-items:center;
   gap:12px;
   white-space:nowrap;
-  box-shadow:0 8px 32px rgba(0,0,0,.4);
+  box-shadow:0 14px 36px rgba(0,0,0,.55);
 }
 
 .badge-dot{
@@ -349,7 +391,7 @@ nav.scrolled{padding:12px 48px;}
 /* ─── SCROLL INDICATOR ─── */
 .scroll-hint{
   position:absolute;
-  bottom:40px;
+  bottom:32px;
   left:50%;
   transform:translateX(-50%);
   display:flex;
@@ -416,10 +458,17 @@ nav.scrolled{padding:12px 48px;}
   letter-spacing:-.02em;
 }
 
-/* ─── ABOUT ─── */
+/* ─── 3D TILT SURFACE SHARED ─── */
+.tilt-3d{
+  transform-style:preserve-3d;
+  transition:transform .22s ease-out,border-color .25s,box-shadow .25s;
+  will-change:transform;
+}
+
+/* ─── ABOUT & EDUCATION ─── */
 .about-grid{
   display:grid;
-  grid-template-columns:1fr 1fr;
+  grid-template-columns:1.05fr .95fr;
   gap:64px;
   align-items:start;
 }
@@ -436,21 +485,21 @@ nav.scrolled{padding:12px 48px;}
   font-weight:600;
 }
 
-/* ─── GRADUATION PROJECT CARD ─── */
+/* ─── GRADUATION & EDUCATION CARD ─── */
 .grad-project-card{
-  margin-top:32px;
-  background:var(--surface);
+  margin-top:28px;
+  background:rgba(12,17,32,.88);
+  backdrop-filter:blur(12px);
   border:1px solid var(--border);
   border-left:3px solid var(--accent2);
   border-radius:14px;
   padding:24px 28px;
-  transition:border-color .25s,transform .25s;
 }
 
 .grad-project-card:hover{
   border-color:var(--border2);
   border-left-color:var(--accent2);
-  transform:translateY(-3px);
+  box-shadow:0 18px 40px rgba(0,0,0,.35);
 }
 
 .grad-label{
@@ -472,9 +521,15 @@ nav.scrolled{padding:12px 48px;}
 
 .grad-title{
   font-family:var(--serif);
-  font-size:20px;
+  font-size:21px;
   color:var(--text);
   margin-bottom:6px;
+}
+
+.grad-meta{
+  font-size:14px;
+  color:var(--muted);
+  margin-bottom:12px;
 }
 
 .grad-grade{
@@ -487,33 +542,42 @@ nav.scrolled{padding:12px 48px;}
   padding:3px 10px;
   border-radius:4px;
   letter-spacing:.06em;
+  margin-right:8px;
+}
+
+.about-right{
+  display:flex;
+  flex-direction:column;
+  gap:20px;
 }
 
 .about-stats{
   display:grid;
   grid-template-columns:1fr 1fr;
   gap:20px;
+  perspective:1000px;
 }
 
 .stat-card{
-  background:var(--surface);
+  background:rgba(12,17,32,.88);
+  backdrop-filter:blur(12px);
   border:1px solid var(--border);
   border-radius:16px;
   padding:24px;
-  transition:border-color .25s,transform .25s;
 }
 
 .stat-card:hover{
   border-color:var(--border2);
-  transform:translateY(-4px);
+  box-shadow:0 16px 36px rgba(0,0,0,.35);
 }
 
 .stat-num{
   font-family:var(--serif);
-  font-size:40px;
+  font-size:38px;
   color:var(--accent);
   line-height:1;
   margin-bottom:6px;
+  transform:translateZ(18px);
 }
 
 .stat-label{
@@ -523,11 +587,148 @@ nav.scrolled{padding:12px 48px;}
   letter-spacing:.04em;
 }
 
-/* ─── SKILLS ─── */
-.skills-bg{
-  background:var(--surface);
+.mini-info-card{
+  background:rgba(12,17,32,.88);
+  backdrop-filter:blur(12px);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:22px 24px;
+}
+
+.mini-info-card h4{
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:var(--accent);
+  margin-bottom:12px;
+}
+
+.mini-info-list{
+  list-style:none;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  font-size:14px;
+  color:var(--muted);
+}
+
+.mini-info-list strong{
+  color:var(--text);
+  font-weight:500;
+}
+
+/* ─── EXPERIENCE ─── */
+.exp-section{
+  background:rgba(12,17,32,.72);
+  backdrop-filter:blur(10px);
   border-top:1px solid var(--border);
   border-bottom:1px solid var(--border);
+  position:relative;
+  z-index:2;
+}
+
+.exp-timeline{
+  display:flex;
+  flex-direction:column;
+  gap:24px;
+  perspective:1200px;
+}
+
+.exp-card{
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:32px 36px;
+  position:relative;
+  overflow:hidden;
+}
+
+.exp-card::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(78,158,255,.08),transparent 55%);
+  opacity:0;
+  transition:opacity .3s;
+  pointer-events:none;
+}
+
+.exp-card:hover{
+  border-color:var(--border2);
+  box-shadow:0 20px 50px rgba(0,0,0,.4);
+}
+
+.exp-card:hover::before{opacity:1;}
+
+.exp-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:16px;
+  flex-wrap:wrap;
+  margin-bottom:14px;
+}
+
+.exp-role{
+  font-family:var(--serif);
+  font-size:24px;
+  font-weight:400;
+  color:var(--text);
+  line-height:1.2;
+}
+
+.exp-company{
+  font-family:var(--mono);
+  font-size:13px;
+  color:var(--accent);
+  margin-top:4px;
+}
+
+.exp-date{
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--accent2);
+  background:rgba(0,229,195,.08);
+  border:1px solid rgba(0,229,195,.25);
+  padding:5px 12px;
+  border-radius:6px;
+  white-space:nowrap;
+}
+
+.exp-bullets{
+  list-style:none;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+
+.exp-bullets li{
+  position:relative;
+  padding-left:18px;
+  color:var(--muted);
+  font-size:15px;
+  line-height:1.7;
+}
+
+.exp-bullets li::before{
+  content:'▹';
+  position:absolute;
+  left:0;
+  color:var(--accent2);
+  font-size:14px;
+}
+
+/* ─── SKILLS ─── */
+.skills-bg{
+  background:rgba(12,17,32,.72);
+  backdrop-filter:blur(10px);
+  border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+  position:relative;
+  z-index:2;
 }
 
 .skills-categories{
@@ -551,6 +752,7 @@ nav.scrolled{padding:12px 48px;}
   display:flex;
   flex-wrap:wrap;
   gap:10px;
+  perspective:600px;
 }
 
 .skill-tag{
@@ -564,14 +766,16 @@ nav.scrolled{padding:12px 48px;}
   font-size:13px;
   color:var(--text);
   font-family:var(--mono);
-  transition:all .2s;
+  transition:all .22s ease-out;
   cursor:default;
 }
 
 .skill-tag:hover{
   border-color:var(--accent);
   color:var(--accent);
-  background:rgba(78,158,255,.05);
+  background:rgba(78,158,255,.06);
+  transform:translate3d(0,-3px,12px);
+  box-shadow:0 8px 20px rgba(0,0,0,.35);
 }
 
 .skill-dot{
@@ -586,10 +790,12 @@ nav.scrolled{padding:12px 48px;}
   display:flex;
   flex-direction:column;
   gap:24px;
+  perspective:1200px;
 }
 
 .project-item{
-  background:var(--surface);
+  background:rgba(12,17,32,.88);
+  backdrop-filter:blur(12px);
   border:1px solid var(--border);
   border-radius:20px;
   padding:36px 40px;
@@ -597,7 +803,6 @@ nav.scrolled{padding:12px 48px;}
   grid-template-columns:1fr auto;
   gap:32px;
   align-items:center;
-  transition:all .3s;
   position:relative;
   overflow:hidden;
   text-decoration:none;
@@ -608,15 +813,15 @@ nav.scrolled{padding:12px 48px;}
   content:'';
   position:absolute;
   inset:0;
-  background:linear-gradient(135deg,rgba(78,158,255,.04),transparent 60%);
+  background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(78,158,255,.1),transparent 55%);
   opacity:0;
   transition:opacity .3s;
+  pointer-events:none;
 }
 
 .project-item:hover{
   border-color:var(--border2);
-  transform:translateY(-4px);
-  box-shadow:0 20px 60px rgba(0,0,0,.35);
+  box-shadow:0 24px 60px rgba(0,0,0,.45);
 }
 
 .project-item:hover::before{opacity:1;}
@@ -640,7 +845,7 @@ nav.scrolled{padding:12px 48px;}
 .project-desc{
   color:var(--muted);
   font-size:15px;
-  max-width:620px;
+  max-width:720px;
   line-height:1.7;
 }
 
@@ -673,18 +878,22 @@ nav.scrolled{padding:12px 48px;}
   transition:all .25s;
   color:var(--muted);
   font-size:18px;
+  transform:translateZ(20px);
 }
 
 .project-item:hover .project-arrow{
   border-color:var(--accent);
   color:var(--accent);
-  transform:rotate(45deg);
+  transform:translateZ(24px) rotate(45deg);
 }
 
 /* ─── CONTACT ─── */
 .contact-section{
-  background:var(--surface);
+  background:rgba(12,17,32,.78);
+  backdrop-filter:blur(10px);
   border-top:1px solid var(--border);
+  position:relative;
+  z-index:2;
 }
 
 .contact-inner{
@@ -883,9 +1092,16 @@ footer{
   .section-wrap{padding:70px 24px;}
   .skills-categories{grid-template-columns:1fr;}
   .project-item{grid-template-columns:1fr;padding:28px;}
+  .exp-card{padding:24px;}
   footer{flex-direction:column;gap:16px;text-align:center;}
   .nav-links{display:none;}
   .profile-frame{width:260px;height:320px;}
+  .cursor,.cursor-ring{display:none;}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .tilt-3d,.profile-frame{transition:none !important;transform:none !important;}
+  #bg-3d-canvas{display:none;}
 }
 </style>
 </head>
@@ -894,17 +1110,19 @@ footer{
 <div class="hero-grid-bg"></div>
 <div class="hero-orb orb1"></div>
 <div class="hero-orb orb2"></div>
+<canvas id="bg-3d-canvas" aria-hidden="true"></canvas>
 
 <div class="cursor" id="cursor"></div>
 <div class="cursor-ring" id="cursorRing"></div>
 
 <!-- NAV -->
 <nav id="nav">
-  <span class="nav-logo">ay.dev</span>
+  <a href="#hero" class="nav-logo">ay.dev</a>
   <ul class="nav-links">
     <li><a href="#about">About</a></li>
-    <li><a href="#skills">Skills</a></li>
+    <li><a href="#experience">Experience</a></li>
     <li><a href="#projects">Projects</a></li>
+    <li><a href="#skills">Skills</a></li>
     <li><a href="#contact">Contact</a></li>
   </ul>
 </nav>
@@ -912,21 +1130,22 @@ footer{
 <!-- HERO -->
 <section class="hero" id="hero">
   <div class="hero-text">
-    <p class="hero-eyebrow"><span></span>Backend Developer & Data Engineer</p>
+    <p class="hero-eyebrow"><span></span>Full-Stack Software Engineer | Product Manager</p>
 
     <h1 class="hero-name">Ahmed<br><em>Yasser</em></h1>
 
     <div class="hero-role">
-      <span class="role-tag">ASP.NET</span>
-      <span class="role-tag">Spring Boot</span>
-      <span class="role-tag">Django</span>
-      <span class="role-tag">Data Warehousing</span>
+      <span class="role-tag">ASP.NET Core (.NET 10)</span>
+      <span class="role-tag">Next.js</span>
+      <span class="role-tag">React Native</span>
+      <span class="role-tag">Product Management</span>
     </div>
 
     <p class="hero-bio">
-      Computer Science graduate crafting scalable backend systems, clean REST APIs,
-      and modern software architectures — with a strong data engineering side.
-      Passionate about solving complex problems with elegant, performant solutions.
+      Computer Science student (Information Systems, Cairo University; GPA 3.53) and Full-Stack
+      Software Engineer &amp; Product Manager who builds scalable multi-platform products from
+      discovery to deployment—backed by industry internships, clean API architecture, and
+      cross-platform delivery.
     </p>
 
     <div class="hero-actions">
@@ -934,11 +1153,11 @@ footer{
         View Projects
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
       </a>
-      <a href="https://github.com/ahmedyasser28" target="_blank" class="btn-secondary">
+      <a href="https://github.com/ahmedyasser28" target="_blank" rel="noopener noreferrer" class="btn-secondary">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
         GitHub
       </a>
-      <a href="https://www.linkedin.com/in/ahmed-yasser-026b15312" target="_blank" class="btn-secondary">
+      <a href="https://www.linkedin.com/in/ahmed-yasser-026b15312" target="_blank" rel="noopener noreferrer" class="btn-secondary">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
         LinkedIn
       </a>
@@ -946,17 +1165,18 @@ footer{
   </div>
 
   <div class="hero-visual">
-    <div class="profile-frame">
+    <div class="profile-frame" id="profileFrame">
       <div class="profile-card">
         <img src="profile.jpg" alt="Ahmed Yasser" onerror="this.style.display='none';this.parentElement.style.background='linear-gradient(135deg,#111827,#1e2d47)';this.parentElement.innerHTML += '<div style=\'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:DM Serif Display,serif;font-size:80px;color:rgba(78,158,255,.3)\'>AY</div>'">
+        <div class="profile-glare"></div>
       </div>
       <div class="profile-accent"></div>
       <div class="profile-accent2"></div>
       <div class="profile-badge">
         <div class="badge-dot"></div>
         <div class="badge-text">
-          Open to opportunities
-          <small>Backend / Data Engineering</small>
+          ToT Platform · Giza, Egypt
+          <small>Full-Stack &amp; Product Intern</small>
         </div>
       </div>
     </div>
@@ -970,57 +1190,70 @@ footer{
 
 <div class="divider"></div>
 
-<!-- ABOUT -->
+<!-- ABOUT & EDUCATION -->
 <section id="about">
   <div class="section-wrap">
     <div class="section-header reveal">
-      <p class="section-label">About me</p>
-      <h2 class="section-title">Building systems<br>that actually <em style="font-style:italic;color:var(--accent)">scale</em></h2>
+      <p class="section-label">Summary &amp; Education</p>
+      <h2 class="section-title">From discovery to<br>production <em style="font-style:italic;color:var(--accent)">delivery</em></h2>
     </div>
 
     <div class="about-grid">
       <div class="about-text reveal">
         <p>
-          I'm a Computer Science graduate from Cairo University (FCAI) with a deep interest in
-          backend architecture and data engineering — the parts of the stack that make or break
-          a product. I design systems for
-          <strong>reliability, performance, and maintainability</strong>, not just to get things working.
+          I'm a Computer Science student majoring in <strong>Information Systems at Cairo University (FCAI)</strong>
+          and a Full-Stack Software Engineer &amp; Product Manager who builds scalable multi-platform
+          products from discovery to deployment.
         </p>
         <p>
-          My toolkit spans <strong>ASP.NET, Spring Boot, and Django</strong> on the backend, and extends
-          into data with <strong>SQL Server, SSIS, ETL pipelines, and dimensional modelling</strong>.
-          I'm equally comfortable designing a microservice as I am building a data warehouse.
-        </p>
-        <p>
-          Beyond the code, I'm a structured thinker who asks "why" before "how" — which
-          means the systems I build tend to solve the right problems.
+          Hands-on with <strong>ASP.NET Core (.NET 10), Next.js, React Native (Expo), TypeScript,
+          Spring Boot, and FastAPI</strong>—backed by industry internships and end-to-end systems.
+          Experienced in owning product requirements, user flows, API architecture, and cross-platform delivery.
         </p>
 
-        <div class="grad-project-card">
-          <div class="grad-label">Graduation Project</div>
-          <div class="grad-title">Planto — Smart Irrigation System</div>
-          <div style="margin-top:8px;">
-            <span class="grad-grade">Grade: A+</span>
+        <div class="grad-project-card tilt-3d">
+          <div class="grad-label">Education · Oct 2022 – Jun 2026</div>
+          <div class="grad-title">B.Sc. Computer Science — Cairo University</div>
+          <p class="grad-meta">
+            Faculty of Computers &amp; Artificial Intelligence · Major: Information Systems<br>
+            Graduation Project: <strong style="color:var(--text)">Planto</strong> — Smart Irrigation System
+          </p>
+          <div>
+            <span class="grad-grade">GPA: 3.53</span>
+            <span class="grad-grade">Project Grade: A+</span>
           </div>
         </div>
       </div>
 
-      <div class="about-stats reveal">
-        <div class="stat-card">
-          <div class="stat-num">5+</div>
-          <div class="stat-label">Projects shipped</div>
+      <div class="about-right reveal">
+        <div class="about-stats">
+          <div class="stat-card tilt-3d">
+            <div class="stat-num">3.53</div>
+            <div class="stat-label">Cumulative GPA</div>
+          </div>
+          <div class="stat-card tilt-3d">
+            <div class="stat-num">3</div>
+            <div class="stat-label">Industry Internships</div>
+          </div>
+          <div class="stat-card tilt-3d">
+            <div class="stat-num">A+</div>
+            <div class="stat-label">Graduation Project</div>
+          </div>
+          <div class="stat-card tilt-3d">
+            <div class="stat-num">360°</div>
+            <div class="stat-label">Product to API Stack</div>
+          </div>
         </div>
-        <div class="stat-card">
-          <div class="stat-num">3.53</div>
-          <div class="stat-label">Cumulative GPA</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-num">ML</div>
-          <div class="stat-label">Computer vision work</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-num">∞</div>
-          <div class="stat-label">Problems to solve</div>
+
+        <div class="mini-info-card tilt-3d">
+          <h4>Certificates &amp; Languages</h4>
+          <ul class="mini-info-list">
+            <li><strong>ASP.NET Full-Stack Development</strong> — Route Academy</li>
+            <li><strong>AI Summer Training</strong> — Zewail City of Science and Technology</li>
+            <li style="margin-top:4px;padding-top:8px;border-top:1px solid var(--border);">
+              <strong>Languages:</strong> Arabic (Native) · English (Professional Working Proficiency)
+            </li>
+          </ul>
         </div>
       </div>
     </div>
@@ -1029,69 +1262,56 @@ footer{
 
 <div class="divider"></div>
 
-<!-- SKILLS -->
-<div class="skills-bg" id="skills">
+<!-- EXPERIENCE -->
+<div class="exp-section" id="experience">
   <div class="section-wrap">
     <div class="section-header reveal">
-      <p class="section-label">Technical skills</p>
-      <h2 class="section-title">My tech stack</h2>
+      <p class="section-label">Professional Experience</p>
+      <h2 class="section-title">Where I've built</h2>
     </div>
 
-    <div class="skills-categories reveal">
-      <div class="skill-group">
-        <h4>Backend & Frameworks</h4>
-        <div class="skill-tags">
-          <span class="skill-tag"><span class="skill-dot"></span>ASP.NET</span>
-          <span class="skill-tag"><span class="skill-dot"></span>Spring Boot</span>
-          <span class="skill-tag"><span class="skill-dot"></span>Django</span>
-          <span class="skill-tag"><span class="skill-dot"></span>REST APIs</span>
-          <span class="skill-tag"><span class="skill-dot"></span>Microservices / SOA</span>
+    <div class="exp-timeline">
+      <article class="exp-card tilt-3d reveal">
+        <div class="exp-top">
+          <div>
+            <h3 class="exp-role">Full-Stack Developer &amp; Product Management Intern</h3>
+            <div class="exp-company">ToT Platform</div>
+          </div>
+          <span class="exp-date">Sep 2026 – Present</span>
         </div>
-      </div>
+        <ul class="exp-bullets">
+          <li>Leading product discovery, user-flow definition, and feature roadmapping alongside full-stack engineering across ASP.NET Core, Next.js, and React Native.</li>
+          <li>Architecting scalable RESTful APIs, role-based access control, and relational data models with Entity Framework Core and SQL Server.</li>
+          <li>Driving iterative sprint delivery, code reviews, and end-to-end validation from product specification to production-ready interfaces.</li>
+        </ul>
+      </article>
 
-      <div class="skill-group">
-        <h4>Languages</h4>
-        <div class="skill-tags">
-          <span class="skill-tag"><span class="skill-dot"></span>C#</span>
-          <span class="skill-tag"><span class="skill-dot"></span>Java</span>
-          <span class="skill-tag"><span class="skill-dot"></span>Python</span>
-          <span class="skill-tag"><span class="skill-dot"></span>SQL</span>
-          <span class="skill-tag"><span class="skill-dot"></span>HTML / CSS / JS</span>
+      <article class="exp-card tilt-3d reveal">
+        <div class="exp-top">
+          <div>
+            <h3 class="exp-role">Backend Developer Intern</h3>
+            <div class="exp-company">Tanmia for Project Management &amp; Trading</div>
+          </div>
+          <span class="exp-date">Jun 2025 – Aug 2025</span>
         </div>
-      </div>
+        <ul class="exp-bullets">
+          <li>Built and maintained backend features and RESTful APIs with FastAPI, integrating SQL databases for reliable data storage and retrieval.</li>
+          <li>Debugged and optimized endpoint performance in collaboration with the engineering team while following code-review best practices.</li>
+        </ul>
+      </article>
 
-      <div class="skill-group">
-        <h4>Data & BI</h4>
-        <div class="skill-tags">
-          <span class="skill-tag"><span class="skill-dot"></span>SQL Server</span>
-          <span class="skill-tag"><span class="skill-dot"></span>MySQL</span>
-          <span class="skill-tag"><span class="skill-dot"></span>SSIS / ETL</span>
-          <span class="skill-tag"><span class="skill-dot"></span>Data Warehousing</span>
-          <span class="skill-tag"><span class="skill-dot"></span>Power BI</span>
-          <span class="skill-tag"><span class="skill-dot"></span>Pandas / NumPy</span>
-          <span class="skill-tag"><span class="skill-dot"></span>Dimensional Modeling</span>
+      <article class="exp-card tilt-3d reveal">
+        <div class="exp-top">
+          <div>
+            <h3 class="exp-role">Data Analyst Intern (Remote)</h3>
+            <div class="exp-company">Commercial International Bank (CIB)</div>
+          </div>
+          <span class="exp-date">Jun 2024</span>
         </div>
-      </div>
-
-      <div class="skill-group">
-        <h4>Engineering Practices</h4>
-        <div class="skill-tags">
-          <span class="skill-tag"><span class="skill-dot"></span>OOP</span>
-          <span class="skill-tag"><span class="skill-dot"></span>Design Patterns</span>
-          <span class="skill-tag"><span class="skill-dot"></span>LINQ</span>
-          <span class="skill-tag"><span class="skill-dot"></span>Git / GitHub</span>
-          <span class="skill-tag"><span class="skill-dot"></span>RBAC</span>
-        </div>
-      </div>
-
-      <div class="skill-group">
-        <h4>Machine Learning</h4>
-        <div class="skill-tags">
-          <span class="skill-tag"><span class="skill-dot"></span>Computer Vision</span>
-          <span class="skill-tag"><span class="skill-dot"></span>Image Classification</span>
-          <span class="skill-tag"><span class="skill-dot"></span>Python ML Workflows</span>
-        </div>
-      </div>
+        <ul class="exp-bullets">
+          <li>Cleaned, preprocessed, and analyzed business datasets using SQL and Excel to generate actionable product and operational insights.</li>
+        </ul>
+      </article>
     </div>
   </div>
 </div>
@@ -1108,72 +1328,52 @@ footer{
 
     <div class="projects-list">
 
-      <a href="https://github.com/ahmedyasser28" target="_blank" class="project-item reveal">
+      <a href="https://github.com/ahmedyasser28" target="_blank" rel="noopener noreferrer" class="project-item tilt-3d reveal">
         <div>
-          <div class="project-number">01 · Jan 2026</div>
-          <h3 class="project-title">SOA Ecommerce System</h3>
+          <div class="project-number">01 · Nov 2026</div>
+          <h3 class="project-title">Muscles_Hub (Multi-Platform Fitness &amp; Nutrition Platform)</h3>
           <p class="project-desc">
-            A fully distributed ecommerce backend following Service-Oriented Architecture principles.
-            Independently deployable services communicate via well-defined RESTful contracts,
-            built with scalability, maintainability, and modularity in mind from day one.
+            Architected an end-to-end coaching platform across ASP.NET Core (.NET 10 / EF Core), Next.js 16 web portal,
+            and Expo/React Native mobile app with bilingual (EN/AR) support. Engineered role-based workflows
+            (Admin, Coach, Trainee) covering workout plan builders, set-level performance logging, progressive overload
+            tracking, and InBody/nutrition management, secured via a Next.js BFF proxy with HttpOnly cookies, CSRF
+            protection, and Expo SecureStore.
           </p>
           <div class="project-tech">
-            <span class="tech-badge">.NET</span>
-            <span class="tech-badge">MySQL</span>
-            <span class="tech-badge">REST APIs</span>
-            <span class="tech-badge">SOA</span>
+            <span class="tech-badge">.NET 10</span>
+            <span class="tech-badge">Next.js</span>
+            <span class="tech-badge">React Native</span>
+            <span class="tech-badge">TypeScript</span>
+            <span class="tech-badge">SQL Server</span>
           </div>
         </div>
         <div class="project-arrow">→</div>
       </a>
 
-      <a href="https://github.com/ahmedyasser28" target="_blank" class="project-item reveal">
+      <a href="https://github.com/ahmedyasser28" target="_blank" rel="noopener noreferrer" class="project-item tilt-3d reveal">
         <div>
           <div class="project-number">02 · Feb 2026</div>
-          <h3 class="project-title">Materials Identifier ML</h3>
+          <h3 class="project-title">Materials Identifier (ML)</h3>
           <p class="project-desc">
-            Automated waste classification system using computer vision and machine learning.
-            Trained and evaluated image classification models to identify material types from images —
-            a practical application of ML for improving sustainability and waste sorting.
+            Built an automated waste-classification system using machine learning and computer vision to identify
+            material types from images, executing preprocessing, training, and evaluation pipelines.
           </p>
           <div class="project-tech">
             <span class="tech-badge">Python</span>
             <span class="tech-badge">Computer Vision</span>
             <span class="tech-badge">Machine Learning</span>
-            <span class="tech-badge">Image Classification</span>
           </div>
         </div>
         <div class="project-arrow">→</div>
       </a>
 
-      <a href="https://github.com/ahmedyasser28" target="_blank" class="project-item reveal">
+      <a href="https://github.com/ahmedyasser28" target="_blank" rel="noopener noreferrer" class="project-item tilt-3d reveal">
         <div>
-          <div class="project-number">03 · Nov 2024</div>
-          <h3 class="project-title">Learning Management System</h3>
-          <p class="project-desc">
-            Full-featured LMS built in a 4-person team on Spring Boot and MySQL.
-            Includes course management, quizzes, performance tracking, and role-based access control
-            for Admin, Instructor, and Student roles — designed for production reliability.
-          </p>
-          <div class="project-tech">
-            <span class="tech-badge">Spring Boot</span>
-            <span class="tech-badge">Java</span>
-            <span class="tech-badge">MySQL</span>
-            <span class="tech-badge">REST APIs</span>
-            <span class="tech-badge">RBAC</span>
-          </div>
-        </div>
-        <div class="project-arrow">→</div>
-      </a>
-
-      <a href="https://github.com/ahmedyasser28" target="_blank" class="project-item reveal">
-        <div>
-          <div class="project-number">04 · May 2025</div>
+          <div class="project-number">03 · May 2025</div>
           <h3 class="project-title">Library Data Warehouse</h3>
           <p class="project-desc">
-            End-to-end data warehousing implementation with a dimensional model and ETL pipelines
-            to extract, transform, and load data from an OLTP source. SSIS packages automate
-            data integration workflows, delivering analytics-ready structures on SQL Server.
+            Designed a dimensional-model data warehouse and automated SSIS ETL workflows from an OLTP source,
+            improving reporting consistency and reliability.
           </p>
           <div class="project-tech">
             <span class="tech-badge">SQL Server</span>
@@ -1185,20 +1385,19 @@ footer{
         <div class="project-arrow">→</div>
       </a>
 
-      <a href="https://github.com/ahmedyasser28" target="_blank" class="project-item reveal">
+      <a href="https://github.com/ahmedyasser28" target="_blank" rel="noopener noreferrer" class="project-item tilt-3d reveal">
         <div>
-          <div class="project-number">05 · May 2024</div>
-          <h3 class="project-title">Online Library Website</h3>
+          <div class="project-number">04 · Nov 2024</div>
+          <h3 class="project-title">Learning Management System (LMS)</h3>
           <p class="project-desc">
-            Full-stack Django application built in a 5-person team with dynamic book management,
-            search, borrowing features, and role-based access control.
-            Clean MVC structure integrating backend and frontend with proper validation and database management.
+            Built a layered LMS in a 4-person team featuring course management, quizzes, notifications,
+            progress tracking, and RBAC for Admin, Instructor, and Student roles.
           </p>
           <div class="project-tech">
-            <span class="tech-badge">Django</span>
-            <span class="tech-badge">Python</span>
-            <span class="tech-badge">HTML / CSS / JS</span>
-            <span class="tech-badge">Full-stack</span>
+            <span class="tech-badge">Java</span>
+            <span class="tech-badge">Spring Boot</span>
+            <span class="tech-badge">MySQL</span>
+            <span class="tech-badge">REST APIs</span>
           </div>
         </div>
         <div class="project-arrow">→</div>
@@ -1210,6 +1409,82 @@ footer{
 
 <div class="divider"></div>
 
+<!-- SKILLS -->
+<div class="skills-bg" id="skills">
+  <div class="section-wrap">
+    <div class="section-header reveal">
+      <p class="section-label">Technical &amp; Product Skills</p>
+      <h2 class="section-title">My tech stack</h2>
+    </div>
+
+    <div class="skills-categories reveal">
+      <div class="skill-group">
+        <h4>Backend &amp; APIs</h4>
+        <div class="skill-tags">
+          <span class="skill-tag"><span class="skill-dot"></span>ASP.NET Core (.NET 10)</span>
+          <span class="skill-tag"><span class="skill-dot"></span>C#</span>
+          <span class="skill-tag"><span class="skill-dot"></span>Entity Framework Core</span>
+          <span class="skill-tag"><span class="skill-dot"></span>Node.js</span>
+          <span class="skill-tag"><span class="skill-dot"></span>Spring Boot</span>
+          <span class="skill-tag"><span class="skill-dot"></span>FastAPI</span>
+          <span class="skill-tag"><span class="skill-dot"></span>REST APIs</span>
+          <span class="skill-tag"><span class="skill-dot"></span>JWT / RBAC</span>
+        </div>
+      </div>
+
+      <div class="skill-group">
+        <h4>Frontend &amp; Mobile</h4>
+        <div class="skill-tags">
+          <span class="skill-tag"><span class="skill-dot"></span>Next.js (App Router)</span>
+          <span class="skill-tag"><span class="skill-dot"></span>React</span>
+          <span class="skill-tag"><span class="skill-dot"></span>React Native (Expo)</span>
+          <span class="skill-tag"><span class="skill-dot"></span>TypeScript</span>
+          <span class="skill-tag"><span class="skill-dot"></span>Tailwind CSS</span>
+          <span class="skill-tag"><span class="skill-dot"></span>TanStack Query</span>
+          <span class="skill-tag"><span class="skill-dot"></span>HTML / CSS</span>
+        </div>
+      </div>
+
+      <div class="skill-group">
+        <h4>Product Management</h4>
+        <div class="skill-tags">
+          <span class="skill-tag"><span class="skill-dot"></span>Product Discovery</span>
+          <span class="skill-tag"><span class="skill-dot"></span>PRDs &amp; User Stories</span>
+          <span class="skill-tag"><span class="skill-dot"></span>User Flows</span>
+          <span class="skill-tag"><span class="skill-dot"></span>Agile / Sprint Execution</span>
+          <span class="skill-tag"><span class="skill-dot"></span>Feature Prioritization</span>
+        </div>
+      </div>
+
+      <div class="skill-group">
+        <h4>Databases &amp; Data</h4>
+        <div class="skill-tags">
+          <span class="skill-tag"><span class="skill-dot"></span>Microsoft SQL Server</span>
+          <span class="skill-tag"><span class="skill-dot"></span>MySQL</span>
+          <span class="skill-tag"><span class="skill-dot"></span>SQLite</span>
+          <span class="skill-tag"><span class="skill-dot"></span>Relational &amp; Dimensional Modeling</span>
+          <span class="skill-tag"><span class="skill-dot"></span>SSIS / ETL</span>
+          <span class="skill-tag"><span class="skill-dot"></span>Power BI</span>
+        </div>
+      </div>
+
+      <div class="skill-group">
+        <h4>Engineering Practices</h4>
+        <div class="skill-tags">
+          <span class="skill-tag"><span class="skill-dot"></span>Clean Architecture</span>
+          <span class="skill-tag"><span class="skill-dot"></span>OOP</span>
+          <span class="skill-tag"><span class="skill-dot"></span>Design Patterns</span>
+          <span class="skill-tag"><span class="skill-dot"></span>BFF Security Pattern</span>
+          <span class="skill-tag"><span class="skill-dot"></span>Git / GitHub</span>
+          <span class="skill-tag"><span class="skill-dot"></span>Swagger / OpenAPI</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
 <!-- CONTACT -->
 <div class="contact-section" id="contact">
   <div class="section-wrap">
@@ -1218,8 +1493,8 @@ footer{
         <p class="section-label">Let's connect</p>
         <h2 class="contact-headline">Got a role<br>in <em>mind?</em></h2>
         <p class="contact-sub">
-          I'm actively looking for backend and data engineering opportunities.
-          Whether you have a role, a project, or just want to talk architecture —
+          I'm open to Full-Stack Software Engineering and Product Management opportunities.
+          Whether you have a role, a multi-platform product, or want to talk architecture —
           I'd love to hear from you.
         </p>
         <div class="hero-actions">
@@ -1253,7 +1528,7 @@ footer{
           <span class="contact-link-arrow">→</span>
         </a>
 
-        <a href="https://github.com/ahmedyasser28" target="_blank" class="contact-link">
+        <a href="https://github.com/ahmedyasser28" target="_blank" rel="noopener noreferrer" class="contact-link">
           <div class="contact-link-icon">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
           </div>
@@ -1264,7 +1539,7 @@ footer{
           <span class="contact-link-arrow">→</span>
         </a>
 
-        <a href="https://www.linkedin.com/in/ahmed-yasser-026b15312" target="_blank" class="contact-link">
+        <a href="https://www.linkedin.com/in/ahmed-yasser-026b15312" target="_blank" rel="noopener noreferrer" class="contact-link">
           <div class="contact-link-icon">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
           </div>
@@ -1281,10 +1556,12 @@ footer{
 
 <!-- FOOTER -->
 <footer>
-  <p class="footer-copy">© 2026 Ahmed Yasser <span class="footer-dot">·</span> Backend Developer & Data Engineer</p>
+  <p class="footer-copy">© 2026 Ahmed Yasser <span class="footer-dot">·</span> Full-Stack Software Engineer &amp; Product Manager</p>
   <p class="footer-copy" style="color:var(--border2);">Giza, Egypt</p>
 </footer>
 
+<!-- Three.js CDN for interactive 3D WebGL scene -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
 <script>
 // Nav scroll effect
 const nav = document.getElementById('nav');
@@ -1297,7 +1574,7 @@ const reveals = document.querySelectorAll('.reveal');
 const observer = new IntersectionObserver((entries) => {
   entries.forEach((e, i) => {
     if (e.isIntersecting) {
-      setTimeout(() => e.target.classList.add('visible'), i * 80);
+      setTimeout(() => e.target.classList.add('visible'), i * 70);
     }
   });
 }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
@@ -1334,6 +1611,176 @@ document.querySelectorAll('a, button').forEach(el => {
     ring.style.height = '32px';
     ring.style.borderColor = 'rgba(78,158,255,.4)';
   });
+});
+
+// ─── 3D INTERACTIVE TILT (Profile & Cards) ───
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+
+if (!prefersReducedMotion && !isTouchDevice) {
+  const profileFrame = document.getElementById('profileFrame');
+  if (profileFrame) {
+    profileFrame.addEventListener('mousemove', (e) => {
+      const rect = profileFrame.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width;
+      const y = (e.clientY - rect.top) / rect.height;
+      const rotateY = (x - 0.5) * 18;
+      const rotateX = (0.5 - y) * 18;
+      profileFrame.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+      profileFrame.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
+      profileFrame.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
+    });
+    profileFrame.addEventListener('mouseleave', () => {
+      profileFrame.style.transform = 'rotateX(0deg) rotateY(0deg)';
+    });
+  }
+
+  document.querySelectorAll('.tilt-3d').forEach(card => {
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width;
+      const y = (e.clientY - rect.top) / rect.height;
+      const rotateY = (x - 0.5) * 7;
+      const rotateX = (0.5 - y) * 7;
+      card.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-3px)`;
+      card.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
+      card.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
+    });
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0)';
+    });
+  });
+}
+
+// ─── THREE.JS 3D WEBGL SCENE ───
+window.addEventListener('DOMContentLoaded', () => {
+  if (prefersReducedMotion || typeof THREE === 'undefined') return;
+
+  const canvas = document.getElementById('bg-3d-canvas');
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
+  } catch (err) {
+    canvas.style.display = 'none';
+    return;
+  }
+
+  const isMobile = /iPhone|iPad|Android/i.test(navigator.userAgent);
+  renderer.setPixelRatio(isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
+  camera.position.z = 11;
+
+  // Main 3D wireframe polyhedron + inner core
+  const heroGroup = new THREE.Group();
+  heroGroup.position.set(isMobile ? 0 : 2.8, 0.2, 0);
+  scene.add(heroGroup);
+
+  const icoGeo = new THREE.IcosahedronGeometry(2.3, 1);
+  const icoMat = new THREE.MeshBasicMaterial({
+    color: 0x4e9eff,
+    wireframe: true,
+    transparent: true,
+    opacity: 0.22
+  });
+  const icoMesh = new THREE.Mesh(icoGeo, icoMat);
+  heroGroup.add(icoMesh);
+
+  const innerGeo = new THREE.OctahedronGeometry(1.15, 0);
+  const innerMat = new THREE.MeshBasicMaterial({
+    color: 0x00e5c3,
+    wireframe: true,
+    transparent: true,
+    opacity: 0.28
+  });
+  const innerMesh = new THREE.Mesh(innerGeo, innerMat);
+  heroGroup.add(innerMesh);
+
+  // Orbiting geometric ring
+  const torusGeo = new THREE.TorusGeometry(3.2, 0.018, 12, 90);
+  const torusMat = new THREE.MeshBasicMaterial({
+    color: 0x4e9eff,
+    transparent: true,
+    opacity: 0.2
+  });
+  const torusMesh = new THREE.Mesh(torusGeo, torusMat);
+  torusMesh.rotation.x = Math.PI / 2.6;
+  torusMesh.rotation.y = Math.PI / 6;
+  heroGroup.add(torusMesh);
+
+  // Floating 3D particle constellation
+  const particleCount = isMobile ? 90 : 180;
+  const positions = new Float32Array(particleCount * 3);
+  const colors = new Float32Array(particleCount * 3);
+  const c1 = new THREE.Color(0x4e9eff);
+  const c2 = new THREE.Color(0x00e5c3);
+
+  for (let i = 0; i < particleCount; i++) {
+    positions[i * 3] = (Math.random() - 0.5) * 24;
+    positions[i * 3 + 1] = (Math.random() - 0.5) * 16;
+    positions[i * 3 + 2] = (Math.random() - 0.5) * 12;
+    const c = i % 3 === 0 ? c2 : c1;
+    colors[i * 3] = c.r;
+    colors[i * 3 + 1] = c.g;
+    colors[i * 3 + 2] = c.b;
+  }
+
+  const particleGeo = new THREE.BufferGeometry();
+  particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  particleGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+  const particleMat = new THREE.PointsMaterial({
+    size: 0.055,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.55
+  });
+  const particles = new THREE.Points(particleGeo, particleMat);
+  scene.add(particles);
+
+  let targetX = 0, targetY = 0;
+  document.addEventListener('mousemove', (e) => {
+    targetX = (e.clientX / window.innerWidth - 0.5) * 2;
+    targetY = (e.clientY / window.innerHeight - 0.5) * 2;
+  });
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    heroGroup.position.x = window.innerWidth < 1024 ? 0 : 2.8;
+  });
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    if (document.hidden) return;
+
+    const t = clock.getElapsedTime();
+    const scrollProgress = Math.min(window.scrollY / (document.body.scrollHeight - window.innerHeight || 1), 1);
+
+    icoMesh.rotation.y = t * 0.14 + scrollProgress * Math.PI * 1.5;
+    icoMesh.rotation.x = t * 0.08 + targetY * 0.25;
+
+    innerMesh.rotation.y = -t * 0.25;
+    innerMesh.rotation.z = t * 0.18;
+
+    torusMesh.rotation.z = t * 0.12;
+
+    // Smooth camera parallax
+    camera.position.x += (targetX * 0.65 - camera.position.x) * 0.04;
+    camera.position.y += (-targetY * 0.45 - camera.position.y) * 0.04;
+    camera.lookAt(0, 0, 0);
+
+    // Subtle scroll-driven depth shift
+    heroGroup.position.y = 0.2 - scrollProgress * 2.2;
+    particles.rotation.y = t * 0.02 + scrollProgress * 0.4;
+
+    renderer.render(scene, camera);
+  }
+  animate();
 });
 </script>
 </body>
